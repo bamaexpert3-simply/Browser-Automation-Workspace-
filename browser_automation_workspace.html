@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser Automation Workspace</title>
+<style>
+:root{--bg:#f4f6f8;--panel:#fff;--ink:#17212b;--muted:#657383;--line:#dce3e9;--accent:#176b55;--soft:#e8f3ef;--warn:#fff4dc;--danger:#fff0ee;--shadow:0 8px 28px rgba(25,45,60,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#142b32;color:white;padding:28px 20px}header .wrap,main{max-width:1050px;margin:auto}h1{font-size:clamp(27px,5vw,38px);line-height:1.1;margin:0 0 8px}header p{margin:0;color:#d4e2e4;max-width:720px}
+main{padding:22px 16px 60px}.intro{background:var(--soft);border:1px solid #c8e2d8;border-radius:16px;padding:16px;margin-bottom:18px}
+.layout{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.2fr);gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:18px}
+h2{font-size:21px;margin:0 0 12px}h3{font-size:17px;margin:0 0 5px}.muted{color:var(--muted);font-size:14px}.tool{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0}.tool.selected{border:2px solid var(--accent);background:#f5fbf8}.tooltop{display:flex;gap:10px;align-items:flex-start}.num{background:#edf1f4;border-radius:9px;padding:3px 9px;font-weight:700}.toolname{font-weight:750;flex:1}.tool p{margin:5px 0 9px;color:var(--muted);font-size:14px}
+a{color:#145e9a;font-weight:650}button,.button{border:0;border-radius:10px;background:var(--accent);color:white;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}button.secondary{background:#eaf0f2;color:#21333c}button.light{background:#fff;color:var(--accent);border:1px solid #b7d5ca}button:focus,input:focus,textarea:focus,select:focus{outline:3px solid #b9dfd2;outline-offset:1px}
+label{display:block;font-weight:650;margin:12px 0 5px}input[type=text],textarea,select{width:100%;border:1px solid #cbd5dc;border-radius:9px;padding:10px 11px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:100px;resize:vertical}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.status{font-size:12px;border-radius:99px;padding:3px 9px;background:#edf1f4;color:#44545e}.status.done{background:#e1f3e9;color:#17613f}.status.problem{background:#fff0e9;color:#9a3e24}
+.steps{padding-left:22px}.steps li{margin:8px 0}.check{display:flex;gap:9px;align-items:flex-start;margin:10px 0}.check input{margin-top:5px;transform:scale(1.2)}
+.prompt{min-height:390px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;line-height:1.5;background:#fbfcfd}
+.note{background:var(--warn);border:1px solid #f1dfb7;padding:12px;border-radius:11px;font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}header{padding:24px 17px}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Browser Automation Workspace</h1>
+<p>A plain-English place to plan your browser agent, track what works, edit the instructions, and copy the finished prompt into another AI agent.</p>
+</div></header>
+<main>
+<div class="intro"><strong>Your workspace, your rules.</strong><br>Choose a tool, update its status, add your own requirements, then generate a prompt you can hand to another agent. Your edits are saved in this browser on this device.</div>
+<div class="layout">
+<section>
+<div class="panel">
+<h2>1. Tool priority list</h2>
+<p class="muted">Start at the top. Move down only if a tool is unavailable, fails to install, or cannot do the task.</p>
+<div id="tools"></div>
+</div>
+<div class="panel">
+<h2>2. Your project details</h2>
+<label for="goal">What do you want the browser agent to do?</label>
+<textarea id="goal" placeholder="Example: Open a website, research a topic, collect useful links, and prepare a clear report."></textarea>
+<label for="agent">Which AI agent will receive the prompt?</label>
+<input id="agent" type="text" placeholder="Enter the agent name, or leave blank">
+<label for="rules">Extra instructions or things to avoid</label>
+<textarea id="rules" placeholder="Example: Do not spend money, do not sign up for trials, ask before submitting forms, and show me what you are doing."></textarea>
+<label for="notes">Setup notes / errors / results</label>
+<textarea id="notes" placeholder="Write what happened during installation or testing."></textarea>
+<div class="row" style="margin-top:12px"><button class="secondary" id="save">Save workspace</button><span class="muted" id="savedmsg" aria-live="polite">Changes save automatically on this device.</span></div>
+</div>
+<div class="panel">
+<h2>3. Quick checklist</h2>
+<div id="checks"></div>
+</div>
+</section>
+<section>
+<div class="panel">
+<h2>4. Selected tool details</h2>
+<div id="selectedDetails"></div>
+<label for="toolDescription">Edit what you want this tool to do / why it is selected</label>
+<textarea id="toolDescription"></textarea>
+<label for="toolUrl">Website link</label>
+<input id="toolUrl" type="text">
+<label for="toolStatus">Test status</label>
+<select id="toolStatus">
+<option>Not tested</option><option>Working</option><option>Unavailable</option><option>Install failed</option><option>Cannot do this task</option>
+</select>
+<div class="row" style="margin-top:12px"><button id="updateTool">Update selected tool</button><button class="secondary" id="openTool">Open website</button></div>
+</div>
+<div class="panel">
+<h2>5. Your handoff prompt</h2>
+<p class="muted">This is the actual instruction you can copy into another agent. It updates from your workspace. You can also edit the prompt directly before copying.</p>
+<div class="row" style="margin:10px 0"><button id="generate">Refresh prompt</button><button id="copy">Copy prompt</button><button class="secondary" id="download">Download prompt (.txt)</button></div>
+<textarea id="prompt" class="prompt" spellcheck="false" aria-label="Editable handoff prompt"></textarea>
+<p class="muted" id="copymsg" aria-live="polite"></p>
+</div>
+<div class="note"><strong>Important:</strong> This workspace organizes and writes instructions. It does not install browser software, connect an AI agent, or run browser actions by itself. The receiving agent must have browser/computer-use access to carry out the work.</div>
+</section>
+</div>
+<footer>Browser Automation Workspace · Local HTML file · No account or subscription required</footer>
+</main>
+<script>
+const defaults=[
+{name:"BrowserOS neo",url:"https://www.browseros.com/",desc:"First choice: an agent-focused browser. Test whether it installs, opens, and can connect to the chosen AI agent.",why:"Primary option. Try this first."},
+{name:"agent-browser",url:"https://agent-browser.dev/",desc:"Fallback browser automation tool. Check whether the agent can use it to open pages, click, type, and complete a simple test.",why:"Use only if BrowserOS neo is unavailable or cannot do the task."},
+{name:"Browser Use",url:"https://github.com/browser-use/browser-use",desc:"Fallback for goal-driven browser automation. Check setup requirements and whether it can run in the available environment.",why:"Use only if the first two options fail or cannot do the task."},
+{name:"Playwright MCP",url:"https://playwright.dev/mcp/",desc:"Fallback that lets a compatible AI agent control a browser through Playwright.",why:"Use only if earlier tools cannot complete the task."},
+{name:"Stagehand",url:"https://stagehand.dev/",desc:"Fallback for AI-assisted browser automation. Check whether its setup and any service requirements fit the user's no-cost limits.",why:"Use only if earlier tools cannot complete the task."},
+{name:"Skyvern",url:"https://docs.skyvern.com/",desc:"Fallback for browser workflows. Check hosting, account, and usage requirements before recommending it.",why:"Last fallback. Do not assume every feature is free."}
+];
+let tools=JSON.parse(localStorage.getItem("ba_tools")||"null")||defaults.map(x=>({...x,status:"Not tested"}));
+let selected=Number(localStorage.getItem("ba_selected")||0);
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem("ba_tools",JSON.stringify(tools));localStorage.setItem("ba_selected",selected);localStorage.setItem("ba_goal",$("goal").value);localStorage.setItem("ba_agent",$("agent").value);localStorage.setItem("ba_rules",$("rules").value);localStorage.setItem("ba_notes",$("notes").value);localStorage.setItem("ba_checks",JSON.stringify([...document.querySelectorAll("#checks input")].map(x=>x.checked)));localStorage.setItem("ba_prompt",$("prompt").value)}
+function renderTools(){$("tools").innerHTML=tools.map((t,i)=>`<div class="tool ${i===selected?"selected":""}"><div class="tooltop"><span class="num">${i+1}</span><div class="toolname">${esc(t.name)}</div><span class="status ${t.status==="Working"?"done":(["Unavailable","Install failed","Cannot do this task"].includes(t.status)?"problem":"")}">${esc(t.status)}</span></div><p>${esc(t.why)}</p><button class="light" onclick="choose(${i})">View / edit</button></div>`).join("")}
+function choose(i){selected=i;persist();renderTools();renderDetails()}
+function renderDetails(){let t=tools[selected];$("selectedDetails").innerHTML=`<h3>${selected+1}. ${esc(t.name)}</h3><p class="muted">${esc(t.desc)}</p><p><a href="${esc(t.url)}" target="_blank" rel="noopener">Open official website / project page ↗</a></p>`;$("toolDescription").value=t.desc;$("toolUrl").value=t.url;$("toolStatus").value=t.status}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+const checkItems=["The selected browser tool has been installed or opened.","The AI agent connection has been set up.","The browser can open a normal public website.","The agent can click a link and enter text in a test page.","I understand what data or permissions the agent can access."];
+function renderChecks(){let saved=JSON.parse(localStorage.getItem("ba_checks")||"[]");$("checks").innerHTML=checkItems.map((x,i)=>`<label class="check"><input type="checkbox" ${saved[i]?"checked":""} onchange="persist()"><span>${x}</span></label>`).join("")}
+function load(){["goal","agent","rules","notes"].forEach(id=>$(id).value=localStorage.getItem("ba_"+id)||"");renderTools();renderDetails();renderChecks();$("prompt").value=localStorage.getItem("ba_prompt")||makePrompt()}
+function makePrompt(){let t=tools[selected];return `BROWSER AUTOMATION SETUP AND TASK INSTRUCTIONS
+
+ROLE
+Act as my patient, plain-English browser automation setup assistant. I am not a developer. Do not assume I understand coding, terminals, command lines, repositories, or technical jargon. Give me one clear action at a time. Tell me exactly what to click, what I should see, and what to do if the screen looks different.
+
+MY GOAL
+${$("goal").value||"[I will describe the task here]"}
+
+AI AGENT
+${$("agent").value||"[Receiving agent not specified]"}
+
+TOOL PRIORITY
+Try these in order. Do not skip ahead without a reason:
+${tools.map((x,i)=>`${i+1}. ${x.name}\n   Website: ${x.url}\n   Current status: ${x.status}\n   Purpose: ${x.desc}\n   Rule: ${x.why}`).join("\n\n")}
+
+CURRENTLY SELECTED TOOL
+${t.name}
+Website: ${t.url}
+Status: ${t.status}
+${t.desc}
+
+MY REQUIREMENTS
+${$("rules").value||"Prefer free and open-source options. No paid subscriptions, free trials, credit cards, or unexpected API charges. Explain any unavoidable account, model, or hosting costs before proceeding."}
+
+SETUP NOTES
+${$("notes").value||"No setup notes yet."}
+
+HOW TO WORK WITH ME
+1. Start with the selected tool if it has not been ruled out.
+2. First explain in one or two sentences what the tool does and what we are about to do.
+3. Give me one step at a time. Use visible buttons, menus, and screen labels. Avoid dumping a long technical guide.
+4. Do not tell me to run code or terminal commands unless there is genuinely no simpler option. If unavoidable, explain why and walk me through it carefully.
+5. Do not install, purchase, subscribe, create accounts, submit forms, or grant permissions without asking me first.
+6. Verify each step. Never claim something is installed, connected, or working unless it has actually been confirmed.
+7. If the current tool is unavailable, installation fails, or it cannot complete the task, explain the specific reason and move to the next tool in priority order.
+8. Keep a clear record of what was tried, what worked, what failed, requirements, costs, and limitations.
+9. At the end, give me a simple report: tool used, what it can do, what it cannot do, setup status, costs or account requirements, and the next practical step.
+10. If you do not have real browser or computer-use access in this session, tell me plainly. Do not pretend to control my computer.
+
+IMPORTANT
+This prompt is an instruction for you to carry out, not a request to merely rewrite the plan. Begin by checking what browser/computer-use capabilities are actually available to you. Then proceed within those limits.`}
+$("updateTool").onclick=()=>{tools[selected].desc=$("toolDescription").value;tools[selected].url=$("toolUrl").value;tools[selected].status=$("toolStatus").value;persist();renderTools();renderDetails();$("prompt").value=makePrompt()};
+$("openTool").onclick=()=>{let u=$("toolUrl").value;try{window.open(u,"_blank","noopener")}catch(e){alert("Could not open that link. Copy it into your browser address bar.")}};
+$("generate").onclick=()=>{$("prompt").value=makePrompt();persist();$("copymsg").textContent="Prompt refreshed. You can edit it before copying."};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("prompt").value);$("copymsg").textContent="Copied. Paste it into your other AI agent."}catch(e){$("prompt").select();$("copymsg").textContent="Select the highlighted text and copy it (Ctrl+C or your device's Copy option)."}};
+$("download").onclick=()=>{let a=document.createElement("a"),b=new Blob([$("prompt").value],{type:"text/plain"});a.href=URL.createObjectURL(b);a.download="browser-agent-handoff-prompt.txt";a.click();URL.revokeObjectURL(a.href)};
+$("save").onclick=()=>{persist();$("savedmsg").textContent="Saved on this device."};
+["goal","agent","rules","notes","prompt"].forEach(id=>$(id).addEventListener("input",persist));
+load();
+</script>
+</body></html>
